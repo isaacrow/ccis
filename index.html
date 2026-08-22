@@ -80,7 +80,7 @@
     }
 
     .ar-button {
-      background: #3b82f6;
+      background: #2563eb;
       color: white;
       border: none;
       border-radius: 9999px;
@@ -91,13 +91,13 @@
       align-items: center;
       gap: 10px;
       cursor: pointer;
-      box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.5);
+      box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.5);
       transition: all 0.2s ease;
+      text-decoration: none;
     }
 
-    .ar-button:hover {
-      background: #2563eb;
-      transform: scale(1.03);
+    .ar-button:active {
+      transform: scale(0.97);
     }
 
     .ar-button svg {
@@ -124,6 +124,12 @@
       font-size: 0.75rem;
       color: #58a6ff;
       margin-top: 8px;
+    }
+
+    .status-text {
+      font-size: 0.75rem;
+      color: #7ee787;
+      margin-top: 6px;
     }
 
     /* Custom loading bar */
@@ -166,10 +172,9 @@
     <model-viewer
       id="ar-viewer"
       src="model.glb"
-      ios-src="model.usdz"
       alt="3D AR Model"
       ar
-      ar-modes="webxr scene-viewer quick-look"
+      ar-modes="quick-look scene-viewer webxr"
       ar-scale="auto"
       camera-controls
       touch-action="pan-y"
@@ -181,7 +186,7 @@
       environment-image="neutral"
     >
       <div class="ar-button-container" slot="ar-button">
-        <button class="ar-button">
+        <button class="ar-button" id="custom-ar-btn">
           <svg viewBox="0 0 24 24">
             <path d="M3 4c0-1.1.9-2 2-2h4v2H5v4H3V4zm14-2h4c1.1 0 2 .9 2 2v4h-2V4h-4V2zm4 16v4c0 1.1-.9 2-2 2h-4v-2h4v-4h2zM7 20H5v-4H3v4c0 1.1.9 2 2 2h4v-2zm5-14l6 3.5v7L12 20l-6-3.5v-7L12 6zm0 2.31L7.75 10.8 12 13.25l4.25-2.45L12 8.31zM7 12.05v3.42l5 2.91v-3.42L7 12.05zm10 0l-5 2.91v3.42l5-2.91v-3.42z"/>
           </svg>
@@ -200,10 +205,14 @@
     <div class="badge">
       <span>Works on iOS (Quick Look) & Android (Scene Viewer / WebXR)</span>
     </div>
+    <div id="ios-status" class="status-text" style="display:none;"></div>
   </div>
 
-  <script>
+  <script type="module">
     const modelViewer = document.querySelector("#ar-viewer");
+    const statusText = document.querySelector("#ios-status");
+    
+    // Progress bar handling
     modelViewer.addEventListener('progress', (event) => {
       const progressBar = event.target.querySelector('.progress-bar');
       const updatingBar = event.target.querySelector('.update-bar');
@@ -214,6 +223,64 @@
         }
       }
     });
+
+    // Detect iOS (iPhone / iPad / iPod)
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    if (isIOS) {
+      // Check if static model.usdz exists on server first
+      fetch('model.usdz', { method: 'HEAD' })
+        .then((res) => {
+          if (res.ok) {
+            modelViewer.setAttribute('ios-src', 'model.usdz');
+          } else {
+            prepareIOSUSDZ();
+          }
+        })
+        .catch(() => {
+          prepareIOSUSDZ();
+        });
+    }
+
+    async function prepareIOSUSDZ() {
+      try {
+        statusText.style.display = 'block';
+        statusText.innerText = '⚡ Optimizing AR for iPhone...';
+
+        // Load Three.js + GLTFLoader + USDZExporter dynamically
+        const [{ default: THREE }, { GLTFLoader }, { USDZExporter }] = await Promise.all([
+          import('https://unpkg.com/three@0.165.0/build/three.module.js'),
+          import('https://unpkg.com/three@0.165.0/examples/jsm/loaders/GLTFLoader.js'),
+          import('https://unpkg.com/three@0.165.0/examples/jsm/exporters/USDZExporter.js')
+        ]);
+
+        const loader = new GLTFLoader();
+        const exporter = new USDZExporter();
+
+        loader.load('model.glb', async (gltf) => {
+          try {
+            const usdzArrayBuffer = await exporter.parseAsync(gltf.scene);
+            const blob = new Blob([usdzArrayBuffer], { type: 'model/vnd.usdz+zip' });
+            const usdzBlobUrl = URL.createObjectURL(blob);
+            
+            // Set the generated USDZ on model-viewer
+            modelViewer.setAttribute('ios-src', usdzBlobUrl);
+            statusText.innerText = '✅ AR Ready for iOS!';
+            setTimeout(() => { statusText.style.display = 'none'; }, 3000);
+          } catch (err) {
+            console.error('USDZ export error:', err);
+            statusText.style.display = 'none';
+          }
+        }, undefined, (err) => {
+          console.error('GLTF load error for USDZ:', err);
+          statusText.style.display = 'none';
+        });
+      } catch (e) {
+        console.error('Three.js USDZ setup error:', e);
+        if (statusText) statusText.style.display = 'none';
+      }
+    }
   </script>
 </body>
 </html>
