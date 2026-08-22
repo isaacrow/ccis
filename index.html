@@ -3,141 +3,453 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0d1117">
-  <title>3D AR Experience</title>
+  <meta name="theme-color" content="#0a0e17">
+  <title>3D AR Book & Metadata Experience</title>
   
   <!-- Google Model Viewer component -->
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   
   <style>
+    :root {
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --bg-dark: #0a0e17;
+      --surface: rgba(22, 27, 34, 0.85);
+      --surface-border: rgba(255, 255, 255, 0.12);
+      --text: #f0f6fc;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background: radial-gradient(circle at 50% 20%, #1a2332 0%, #0d1117 75%);
-      color: #ffffff;
+      background: radial-gradient(circle at 50% 15%, #152238 0%, #0a0e17 80%);
+      color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      overflow-x: hidden;
+      overflow: hidden;
     }
 
+    /* Top Navigation Bar */
     header {
       width: 100%;
-      padding: 20px 24px;
-      text-align: center;
-      background: rgba(13, 17, 23, 0.6);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(10, 14, 23, 0.75);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--surface-border);
+      z-index: 50;
     }
 
-    header h1 {
-      font-size: 1.35rem;
+    .header-title {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-title h1 {
+      font-size: 1.15rem;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
 
-    header p {
-      font-size: 0.85rem;
-      color: #8b949e;
-      margin-top: 4px;
+    .header-title span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
     }
 
-    .viewer-container {
-      flex: 1;
-      width: 100%;
-      max-width: 720px;
+    .header-actions {
       display: flex;
-      flex-direction: column;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover, .icon-btn.active {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: var(--primary);
+      color: var(--accent);
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    /* Main Viewer Container */
+    .viewer-wrap {
+      flex: 1;
+      width: 100%;
       position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     model-viewer {
       width: 100%;
-      height: 65vh;
-      max-height: 580px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, rgba(0, 0, 0, 0) 70%);
-      border-radius: 20px;
+      height: 100%;
       --poster-color: transparent;
       outline: none;
     }
 
-    .ar-button-container {
-      position: absolute;
-      bottom: 36px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 10;
+    /* Spatial 3D Hotspots */
+    .hotspot-beacon {
+      background: rgba(59, 130, 246, 0.9);
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(59, 130, 246, 0.8);
+      animation: pulse 2s infinite;
+      transition: transform 0.2s;
     }
 
-    .ar-button {
-      background: #2563eb;
-      color: white;
-      border: none;
+    .hotspot-beacon:hover {
+      transform: scale(1.2);
+    }
+
+    .hotspot-beacon svg {
+      width: 12px;
+      height: 12px;
+      fill: white;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+      70% { box-shadow: 0 0 0 14px rgba(59, 130, 246, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+    }
+
+    /* Floating 3D Metadata Card */
+    .hotspot-card {
+      position: absolute;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 280px;
+      background: rgba(13, 17, 23, 0.92);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(88, 166, 255, 0.3);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      pointer-events: auto;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .hotspot-card.hidden {
+      opacity: 0;
+      transform: translateX(-50%) translateY(10px) scale(0.95);
+      pointer-events: none;
+    }
+
+    .card-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #58a6ff;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 4px;
+      color: #ffffff;
+    }
+
+    .card-author {
+      font-size: 0.8rem;
+      color: #c9d1d9;
+      margin-bottom: 8px;
+    }
+
+    .card-details {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    /* Adobe Aero-style Floating Control Dock */
+    .aero-dock {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(13, 17, 23, 0.88);
+      backdrop-filter: blur(24px);
+      border: 1px solid var(--surface-border);
       border-radius: 9999px;
-      padding: 14px 28px;
-      font-size: 1rem;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      z-index: 40;
+    }
+
+    .dock-btn {
+      background: transparent;
+      border: none;
+      color: #c9d1d9;
+      padding: 10px 14px;
+      border-radius: 9999px;
+      font-size: 0.82rem;
       font-weight: 600;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
       cursor: pointer;
-      box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.5);
       transition: all 0.2s ease;
-      text-decoration: none;
     }
 
-    .ar-button:active {
-      transform: scale(0.97);
+    .dock-btn:hover, .dock-btn.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
     }
 
-    .ar-button svg {
-      width: 20px;
-      height: 20px;
+    .dock-btn svg {
+      width: 16px;
+      height: 16px;
       fill: currentColor;
     }
 
-    .instructions {
-      padding: 12px 20px 24px;
-      text-align: center;
-      font-size: 0.85rem;
-      color: #8b949e;
-      max-width: 480px;
+    .dock-btn.ar-main-btn {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 10px 20px;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
     }
 
-    .badge {
-      display: inline-flex;
+    .dock-btn.ar-main-btn:hover {
+      background: var(--primary-hover);
+      transform: scale(1.03);
+    }
+
+    /* Aero Control Panels (Popup Drawers) */
+    .control-panel {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(13, 17, 23, 0.95);
+      backdrop-filter: blur(24px);
+      border: 1px solid var(--surface-border);
+      border-radius: 18px;
+      padding: 16px 20px;
+      width: min(90vw, 360px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      z-index: 45;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .control-panel.open {
+      display: flex;
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateX(-50%) translateY(12px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+
+    .panel-header {
+      display: flex;
       align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 8px;
+    }
+
+    .panel-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
       gap: 6px;
+    }
+
+    .control-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .pill-group {
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .pill-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Metadata Drawer */
+    .metadata-drawer {
+      position: absolute;
+      top: 70px;
+      right: 20px;
+      width: min(90vw, 340px);
+      max-height: calc(100vh - 170px);
+      overflow-y: auto;
+      background: rgba(13, 17, 23, 0.94);
+      backdrop-filter: blur(24px);
+      border: 1px solid var(--surface-border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+      z-index: 45;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .metadata-drawer.open {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 8px;
+    }
+
+    .meta-item:last-child {
+      border-bottom: none;
+    }
+
+    .meta-key {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .meta-val {
+      font-size: 0.85rem;
+      color: #e6edf3;
+      line-height: 1.35;
+    }
+
+    .rdf-upload-btn {
       background: rgba(255, 255, 255, 0.08);
-      padding: 4px 10px;
-      border-radius: 12px;
-      font-size: 0.75rem;
-      color: #58a6ff;
-      margin-top: 8px;
-    }
-
-    .status-text {
-      font-size: 0.75rem;
-      color: #7ee787;
+      border: 1px dashed rgba(255, 255, 255, 0.25);
+      color: #c9d1d9;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      text-align: center;
+      cursor: pointer;
       margin-top: 6px;
+      transition: all 0.2s;
     }
 
-    /* Custom loading bar */
+    .rdf-upload-btn:hover {
+      border-color: var(--accent);
+      color: white;
+    }
+
+    /* iOS conversion status */
+    #ios-status {
+      position: absolute;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(35, 134, 54, 0.9);
+      color: white;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: none;
+      z-index: 60;
+    }
+
+    /* Progress bar */
     .progress-bar {
       display: block;
       width: 33%;
       height: 4px;
-      max-height: 2%;
       position: absolute;
       left: 50%;
       top: 50%;
@@ -145,34 +457,46 @@
       border-radius: 25px;
       background-color: rgba(255, 255, 255, 0.2);
     }
-
-    .progress-bar.hide {
-      visibility: hidden;
-      transition: visibility 0.3s;
-    }
-
+    .progress-bar.hide { visibility: hidden; }
     .update-bar {
-      background-color: #58a6ff;
+      background-color: var(--accent);
       width: 0%;
       height: 100%;
       border-radius: 25px;
-      float: left;
       transition: width 0.3s;
     }
   </style>
 </head>
 <body>
 
+  <!-- Header -->
   <header>
-    <h1>3D AR Experience</h1>
-    <p>Interact with the 3D model or view it directly in your room</p>
+    <div class="header-title">
+      <h1 id="ui-title">The Prophet of revolution</h1>
+      <span id="ui-subtitle">BIBFRAME / RDF Augmented Reality</span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="btn-toggle-info" title="Bibliographic RDF Data">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-toggle-controls" title="Aero 3D Studio Controls">
+        <svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-snapshot" title="Take Photo Snapshot">
+        <svg viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z"/><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+      </button>
+    </div>
   </header>
 
-  <div class="viewer-container">
+  <!-- iOS AR Ready Status Banner -->
+  <div id="ios-status"></div>
+
+  <!-- Viewer -->
+  <div class="viewer-wrap">
     <model-viewer
       id="ar-viewer"
       src="model.glb"
-      alt="3D AR Model"
+      alt="3D Book"
       ar
       ar-modes="quick-look scene-viewer webxr"
       ar-scale="auto"
@@ -185,12 +509,32 @@
       exposure="1.1"
       environment-image="neutral"
     >
-      <div class="ar-button-container" slot="ar-button">
-        <button class="ar-button" id="custom-ar-btn">
-          <svg viewBox="0 0 24 24">
-            <path d="M3 4c0-1.1.9-2 2-2h4v2H5v4H3V4zm14-2h4c1.1 0 2 .9 2 2v4h-2V4h-4V2zm4 16v4c0 1.1-.9 2-2 2h-4v-2h4v-4h2zM7 20H5v-4H3v4c0 1.1.9 2 2 2h4v-2zm5-14l6 3.5v7L12 20l-6-3.5v-7L12 6zm0 2.31L7.75 10.8 12 13.25l4.25-2.45L12 8.31zM7 12.05v3.42l5 2.91v-3.42L7 12.05zm10 0l-5 2.91v3.42l5-2.91v-3.42z"/>
-          </svg>
-          View in Your Room
+      <!-- Spatial 3D Hotspot Hovering Above Book -->
+      <button class="hotspot-beacon" slot="hotspot-1" data-position="0m 0.82m 0.05m" data-normal="0m 1m 0m" id="beacon-btn">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+      </button>
+
+      <!-- Floating 3D Metadata Card Anchored to Hotspot -->
+      <div class="hotspot-card" slot="hotspot-card" data-position="0m 0.82m 0.05m" id="spatial-card">
+        <div class="card-tag">
+          <span>RDF BIBFRAME 2.0</span>
+          <span id="card-year">1976</span>
+        </div>
+        <div class="card-title" id="card-title">The Prophet of revolution</div>
+        <div class="card-author" id="card-author">By Kausar Niazi</div>
+        <div class="card-details">
+          <div><b style="color:#58a6ff;">Publisher:</b> <span id="card-pub">Sh. Muhammad Ashraf</span></div>
+          <div><b style="color:#58a6ff;">Place:</b> <span id="card-place">Lahore, Pakistan</span></div>
+          <div><b style="color:#58a6ff;">Pages:</b> <span id="card-pages">58 p. (21 cm)</span></div>
+          <div><b style="color:#58a6ff;">LCCN:</b> <span id="card-lccn">77938851</span></div>
+        </div>
+      </div>
+
+      <!-- AR Placement Launch Button -->
+      <div class="aero-dock" slot="ar-button">
+        <button class="dock-btn ar-main-btn">
+          <svg viewBox="0 0 24 24"><path d="M3 4c0-1.1.9-2 2-2h4v2H5v4H3V4zm14-2h4c1.1 0 2 .9 2 2v4h-2V4h-4V2zm4 16v4c0 1.1-.9 2-2 2h-4v-2h4v-4h2zM7 20H5v-4H3v4c0 1.1.9 2 2 2h4v-2zm5-14l6 3.5v7L12 20l-6-3.5v-7L12 6zm0 2.31L7.75 10.8 12 13.25l4.25-2.45L12 8.31zM7 12.05v3.42l5 2.91v-3.42L7 12.05zm10 0l-5 2.91v3.42l5-2.91v-3.42z"/></svg>
+          View in Your Room (AR)
         </button>
       </div>
 
@@ -200,47 +544,317 @@
     </model-viewer>
   </div>
 
-  <div class="instructions">
-    <p>📱 Drag with 1 finger to rotate • Pinch to zoom • Tap "View in Your Room" for AR</p>
-    <div class="badge">
-      <span>Works on iOS (Quick Look) & Android (Scene Viewer / WebXR)</span>
-    </div>
-    <div id="ios-status" class="status-text" style="display:none;"></div>
+  <!-- Bottom Aero Floating Controls Dock -->
+  <div class="aero-dock">
+    <button class="dock-btn" id="btn-dock-rotate">
+      <svg viewBox="0 0 24 24"><path d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z"/></svg>
+      <span>Spin</span>
+    </button>
+    <button class="dock-btn" id="btn-dock-scale">
+      <svg viewBox="0 0 24 24"><path d="M19 12h-2v3h-3v2h5v-5zM7 9h3V7H5v5h2V9zm14-6H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16.01H3V4.99h18v14.02z"/></svg>
+      <span>Scale</span>
+    </button>
+    <button class="dock-btn" id="btn-dock-reset">
+      <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+      <span>Reset</span>
+    </button>
+    <button class="dock-btn ar-main-btn" id="btn-trigger-ar">
+      <svg viewBox="0 0 24 24"><path d="M3 4c0-1.1.9-2 2-2h4v2H5v4H3V4zm14-2h4c1.1 0 2 .9 2 2v4h-2V4h-4V2zm4 16v4c0 1.1-.9 2-2 2h-4v-2h4v-4h2zM7 20H5v-4H3v4c0 1.1.9 2 2 2h4v-2zm5-14l6 3.5v7L12 20l-6-3.5v-7L12 6z"/></svg>
+      <span>AR</span>
+    </button>
   </div>
 
+  <!-- Studio & Lighting Controls Drawer -->
+  <div class="control-panel" id="controls-drawer">
+    <div class="panel-header">
+      <span>⚙️ Adobe Aero-style 3D Controls</span>
+      <button class="panel-close" id="close-controls-btn">&times;</button>
+    </div>
+
+    <!-- Scale Control -->
+    <div class="control-row">
+      <div class="control-label">
+        <span>Object Scale</span>
+        <span id="scale-val">100%</span>
+      </div>
+      <div class="pill-group">
+        <button class="pill-btn" data-scale="0.5">50%</button>
+        <button class="pill-btn active" data-scale="1.0">100%</button>
+        <button class="pill-btn" data-scale="1.5">150%</button>
+        <button class="pill-btn" data-scale="2.0">200%</button>
+      </div>
+    </div>
+
+    <!-- Environment / Lighting Presets -->
+    <div class="control-row">
+      <div class="control-label"><span>Studio Lighting</span></div>
+      <div class="pill-group">
+        <button class="pill-btn active" data-env="neutral">Neutral</button>
+        <button class="pill-btn" data-env="legacy">Studio</button>
+        <button class="pill-btn" data-env="sunset">Warm</button>
+        <button class="pill-btn" data-env="night">Dark</button>
+      </div>
+    </div>
+
+    <!-- Exposure Slider -->
+    <div class="control-row">
+      <div class="control-label">
+        <span>Exposure / Brightness</span>
+        <span id="exposure-val">1.1</span>
+      </div>
+      <input type="range" id="exposure-slider" min="0.4" max="2.2" step="0.1" value="1.1">
+    </div>
+
+    <!-- Shadow Intensity -->
+    <div class="control-row">
+      <div class="control-label">
+        <span>Ground Shadow Intensity</span>
+        <span id="shadow-val">1.2</span>
+      </div>
+      <input type="range" id="shadow-slider" min="0" max="2.5" step="0.1" value="1.2">
+    </div>
+
+    <!-- Hotspot Beacon Toggle -->
+    <div class="control-row">
+      <div class="control-label"><span>3D Metadata Hotspots</span></div>
+      <div class="pill-group">
+        <button class="pill-btn active" id="btn-show-hotspots">Visible</button>
+        <button class="pill-btn" id="btn-hide-hotspots">Hidden</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Bibliographic RDF Metadata Drawer -->
+  <div class="metadata-drawer" id="metadata-drawer">
+    <div class="panel-header">
+      <span>📚 RDF / BIBFRAME Metadata</span>
+      <button class="panel-close" id="close-meta-btn">&times;</button>
+    </div>
+
+    <div class="meta-item">
+      <span class="meta-key">Main Title</span>
+      <span class="meta-val" id="meta-title">The Prophet of revolution</span>
+    </div>
+
+    <div class="meta-item">
+      <span class="meta-key">Author / Creator</span>
+      <span class="meta-val" id="meta-author">Kausar Niazi (Niyāzī, Kaus̲ar)</span>
+    </div>
+
+    <div class="meta-item">
+      <span class="meta-key">Publication Statement</span>
+      <span class="meta-val" id="meta-pub">Lahore: Sh. Muhammad Ashraf, 1976</span>
+    </div>
+
+    <div class="meta-item">
+      <span class="meta-key">Physical Description</span>
+      <span class="meta-val" id="meta-extent">58 p., 21 cm (1st ed.)</span>
+    </div>
+
+    <div class="meta-item">
+      <span class="meta-key">Library of Congress (LCCN)</span>
+      <span class="meta-val" id="meta-lccn">77938851</span>
+    </div>
+
+    <div class="meta-item">
+      <span class="meta-key">Cataloging Agency</span>
+      <span class="meta-val" id="meta-agency">United States, Library of Congress (DLC)</span>
+    </div>
+
+    <!-- Drop or upload another RDF file dynamically -->
+    <label class="rdf-upload-btn">
+      📁 Load Different RDF / XML File
+      <input type="file" id="rdf-file-input" accept=".rdf,.xml,.ttl,.jsonld" style="display:none;">
+    </label>
+  </div>
+
+  <!-- JavaScript logic: RDF parsing, Aero controls, iOS USDZ auto-converter -->
   <script type="module">
-    const modelViewer = document.querySelector("#ar-viewer");
+    const viewer = document.querySelector("#ar-viewer");
+    const spatialCard = document.querySelector("#spatial-card");
+    const beaconBtn = document.querySelector("#beacon-btn");
+    const controlsDrawer = document.querySelector("#controls-drawer");
+    const metaDrawer = document.querySelector("#metadata-drawer");
     const statusText = document.querySelector("#ios-status");
-    
-    // Progress bar handling
-    modelViewer.addEventListener('progress', (event) => {
-      const progressBar = event.target.querySelector('.progress-bar');
-      const updatingBar = event.target.querySelector('.update-bar');
-      if (progressBar && updatingBar) {
-        updatingBar.style.width = `${event.detail.totalProgress * 100}%`;
-        if (event.detail.totalProgress === 1) {
-          progressBar.classList.add('hide');
-        }
+
+    // Progress bar
+    viewer.addEventListener('progress', (e) => {
+      const bar = viewer.querySelector('.progress-bar');
+      const update = viewer.querySelector('.update-bar');
+      if (bar && update) {
+        update.style.width = `${e.detail.totalProgress * 100}%`;
+        if (e.detail.totalProgress === 1) bar.classList.add('hide');
       }
     });
 
-    // Detect iOS (iPhone / iPad / iPod)
+    // Toggle Spatial Card on Hotspot Click
+    beaconBtn.addEventListener('click', () => {
+      spatialCard.classList.toggle('hidden');
+    });
+
+    // Toggle Info & Controls Drawers
+    document.querySelector("#btn-toggle-info").addEventListener('click', () => {
+      metaDrawer.classList.toggle('open');
+      controlsDrawer.classList.remove('open');
+    });
+    document.querySelector("#close-meta-btn").addEventListener('click', () => metaDrawer.classList.remove('open'));
+
+    document.querySelector("#btn-toggle-controls").addEventListener('click', () => {
+      controlsDrawer.classList.toggle('open');
+      metaDrawer.classList.remove('open');
+    });
+    document.querySelector("#close-controls-btn").addEventListener('click', () => controlsDrawer.classList.remove('open'));
+
+    // Dock Buttons
+    document.querySelector("#btn-dock-rotate").addEventListener('click', function() {
+      viewer.autoRotate = !viewer.autoRotate;
+      this.classList.toggle('active', viewer.autoRotate);
+    });
+
+    document.querySelector("#btn-dock-scale").addEventListener('click', () => {
+      controlsDrawer.classList.toggle('open');
+    });
+
+    document.querySelector("#btn-dock-reset").addEventListener('click', () => {
+      viewer.cameraOrbit = "0deg 75deg 105%";
+      viewer.cameraTarget = "auto auto auto";
+      viewer.scale = "1 1 1";
+      document.querySelector("#scale-val").innerText = "100%";
+      document.querySelectorAll('[data-scale]').forEach(b => b.classList.toggle('active', b.dataset.scale === "1.0"));
+    });
+
+    document.querySelector("#btn-trigger-ar").addEventListener('click', () => {
+      viewer.activateAR();
+    });
+
+    // Snapshot feature
+    document.querySelector("#btn-snapshot").addEventListener('click', async () => {
+      const url = await viewer.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'AR_Book_Snapshot.png';
+      a.click();
+    });
+
+    // Scale Buttons
+    document.querySelectorAll('[data-scale]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-scale]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const s = btn.dataset.scale;
+        viewer.scale = `${s} ${s} ${s}`;
+        document.querySelector("#scale-val").innerText = `${Math.round(s * 100)}%`;
+      });
+    });
+
+    // Lighting Presets
+    document.querySelectorAll('[data-env]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-env]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        viewer.environmentImage = btn.dataset.env;
+      });
+    });
+
+    // Exposure and Shadow sliders
+    const expSlider = document.querySelector("#exposure-slider");
+    expSlider.addEventListener('input', (e) => {
+      viewer.exposure = e.target.value;
+      document.querySelector("#exposure-val").innerText = e.target.value;
+    });
+
+    const shadowSlider = document.querySelector("#shadow-slider");
+    shadowSlider.addEventListener('input', (e) => {
+      viewer.shadowIntensity = e.target.value;
+      document.querySelector("#shadow-val").innerText = e.target.value;
+    });
+
+    // Hotspot visibility toggle
+    document.querySelector("#btn-show-hotspots").addEventListener('click', function() {
+      beaconBtn.style.display = 'flex';
+      spatialCard.style.display = 'block';
+      this.classList.add('active');
+      document.querySelector("#btn-hide-hotspots").classList.remove('active');
+    });
+    document.querySelector("#btn-hide-hotspots").addEventListener('click', function() {
+      beaconBtn.style.display = 'none';
+      spatialCard.style.display = 'none';
+      this.classList.add('active');
+      document.querySelector("#btn-show-hotspots").classList.remove('active');
+    });
+
+    // Automatic RDF / XML Parser (Parses BIBFRAME, Dublin Core, etc.)
+    async function loadAndParseRDF(rdfUrl) {
+      try {
+        const res = await fetch(rdfUrl);
+        if (!res.ok) return;
+        const text = await res.text();
+        parseRDFText(text);
+      } catch (err) {
+        console.warn('RDF load warning:', err);
+      }
+    }
+
+    function parseRDFText(xmlString) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(xmlString, "application/xml");
+
+      const getText = (selector) => {
+        const el = doc.querySelector(selector);
+        return el ? el.textContent.trim() : null;
+      };
+
+      const title = getText("mainTitle, Title mainTitle, dc\\:title, title") || "The Prophet of revolution";
+      const author = getText("responsibilityStatement, agent rdfs\\:label, Person rdfs\\:label, creator") || "Kausar Niazi";
+      const pubStmt = getText("publicationStatement, simplePlace") || "Lahore: Sh. Muhammad Ashraf, 1976";
+      const date = getText("date, simpleDate") || "1976";
+      const extent = getText("extent rdfs\\:label, extent") || "58 p.";
+      const dimensions = getText("dimensions") || "21 cm";
+      const lccn = getText("Lccn rdf\\:value, Lccn value") || "77938851";
+
+      // Update UI elements
+      document.querySelector("#ui-title").innerText = title;
+      document.querySelector("#card-title").innerText = title;
+      document.querySelector("#meta-title").innerText = title;
+
+      document.querySelector("#card-author").innerText = `By ${author}`;
+      document.querySelector("#meta-author").innerText = author;
+
+      document.querySelector("#card-year").innerText = date;
+      document.querySelector("#card-pub").innerText = pubStmt;
+      document.querySelector("#meta-pub").innerText = pubStmt;
+
+      document.querySelector("#card-pages").innerText = `${extent} (${dimensions})`;
+      document.querySelector("#meta-extent").innerText = `${extent}, ${dimensions} (1st ed.)`;
+
+      document.querySelector("#card-lccn").innerText = lccn;
+      document.querySelector("#meta-lccn").innerText = lccn;
+    }
+
+    // Load bundled data.rdf
+    loadAndParseRDF('data.rdf');
+
+    // Dynamic file upload for custom RDF
+    document.querySelector("#rdf-file-input").addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (evt) => parseRDFText(evt.target.result);
+        reader.readAsText(file);
+      }
+    });
+
+    // iOS Safari Quick Look Converter
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
     if (isIOS) {
-      // Check if static model.usdz exists on server first
       fetch('model.usdz', { method: 'HEAD' })
-        .then((res) => {
-          if (res.ok) {
-            modelViewer.setAttribute('ios-src', 'model.usdz');
-          } else {
-            prepareIOSUSDZ();
-          }
+        .then(r => {
+          if (r.ok) viewer.setAttribute('ios-src', 'model.usdz');
+          else prepareIOSUSDZ();
         })
-        .catch(() => {
-          prepareIOSUSDZ();
-        });
+        .catch(() => prepareIOSUSDZ());
     }
 
     async function prepareIOSUSDZ() {
@@ -248,7 +862,6 @@
         statusText.style.display = 'block';
         statusText.innerText = '⚡ Optimizing AR for iPhone...';
 
-        // Load Three.js + GLTFLoader + USDZExporter dynamically
         const [{ default: THREE }, { GLTFLoader }, { USDZExporter }] = await Promise.all([
           import('https://unpkg.com/three@0.165.0/build/three.module.js'),
           import('https://unpkg.com/three@0.165.0/examples/jsm/loaders/GLTFLoader.js'),
@@ -263,21 +876,18 @@
             const usdzArrayBuffer = await exporter.parseAsync(gltf.scene);
             const blob = new Blob([usdzArrayBuffer], { type: 'model/vnd.usdz+zip' });
             const usdzBlobUrl = URL.createObjectURL(blob);
-            
-            // Set the generated USDZ on model-viewer
-            modelViewer.setAttribute('ios-src', usdzBlobUrl);
+            viewer.setAttribute('ios-src', usdzBlobUrl);
             statusText.innerText = '✅ AR Ready for iOS!';
             setTimeout(() => { statusText.style.display = 'none'; }, 3000);
           } catch (err) {
             console.error('USDZ export error:', err);
             statusText.style.display = 'none';
           }
-        }, undefined, (err) => {
-          console.error('GLTF load error for USDZ:', err);
+        }, undefined, () => {
           statusText.style.display = 'none';
         });
       } catch (e) {
-        console.error('Three.js USDZ setup error:', e);
+        console.error('Three.js setup error:', e);
         if (statusText) statusText.style.display = 'none';
       }
     }
