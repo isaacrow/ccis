@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0d1117">
+  <title>3D AR Experience</title>
+  
+  <!-- Google Model Viewer component -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 20%, #1a2332 0%, #0d1117 75%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow-x: hidden;
+    }
+
+    header {
+      width: 100%;
+      padding: 20px 24px;
+      text-align: center;
+      background: rgba(13, 17, 23, 0.6);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: #8b949e;
+      margin-top: 4px;
+    }
+
+    .viewer-container {
+      flex: 1;
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+    }
+
+    model-viewer {
+      width: 100%;
+      height: 65vh;
+      max-height: 580px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, rgba(0, 0, 0, 0) 70%);
+      border-radius: 20px;
+      --poster-color: transparent;
+      outline: none;
+    }
+
+    .ar-button-container {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+    }
+
+    .ar-button {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 9999px;
+      padding: 14px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.5);
+      transition: all 0.2s ease;
+    }
+
+    .ar-button:hover {
+      background: #2563eb;
+      transform: scale(1.03);
+    }
+
+    .ar-button svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .instructions {
+      padding: 12px 20px 24px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #8b949e;
+      max-width: 480px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      color: #58a6ff;
+      margin-top: 8px;
+    }
+
+    /* Custom loading bar */
+    .progress-bar {
+      display: block;
+      width: 33%;
+      height: 4px;
+      max-height: 2%;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate3d(-50%, -50%, 0);
+      border-radius: 25px;
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .progress-bar.hide {
+      visibility: hidden;
+      transition: visibility 0.3s;
+    }
+
+    .update-bar {
+      background-color: #58a6ff;
+      width: 0%;
+      height: 100%;
+      border-radius: 25px;
+      float: left;
+      transition: width 0.3s;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>3D AR Experience</h1>
+    <p>Interact with the 3D model or view it directly in your room</p>
+  </header>
+
+  <div class="viewer-container">
+    <model-viewer
+      id="ar-viewer"
+      src="model.glb"
+      ios-src="model.usdz"
+      alt="3D AR Model"
+      ar
+      ar-modes="webxr scene-viewer quick-look"
+      ar-scale="auto"
+      camera-controls
+      touch-action="pan-y"
+      auto-rotate
+      rotation-per-second="20deg"
+      shadow-intensity="1.2"
+      shadow-softness="0.8"
+      exposure="1.1"
+      environment-image="neutral"
+    >
+      <div class="ar-button-container" slot="ar-button">
+        <button class="ar-button">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 4c0-1.1.9-2 2-2h4v2H5v4H3V4zm14-2h4c1.1 0 2 .9 2 2v4h-2V4h-4V2zm4 16v4c0 1.1-.9 2-2 2h-4v-2h4v-4h2zM7 20H5v-4H3v4c0 1.1.9 2 2 2h4v-2zm5-14l6 3.5v7L12 20l-6-3.5v-7L12 6zm0 2.31L7.75 10.8 12 13.25l4.25-2.45L12 8.31zM7 12.05v3.42l5 2.91v-3.42L7 12.05zm10 0l-5 2.91v3.42l5-2.91v-3.42z"/>
+          </svg>
+          View in Your Room
+        </button>
+      </div>
+
+      <div class="progress-bar" slot="progress-bar">
+        <div class="update-bar"></div>
+      </div>
+    </model-viewer>
+  </div>
+
+  <div class="instructions">
+    <p>📱 Drag with 1 finger to rotate • Pinch to zoom • Tap "View in Your Room" for AR</p>
+    <div class="badge">
+      <span>Works on iOS (Quick Look) & Android (Scene Viewer / WebXR)</span>
+    </div>
+  </div>
+
+  <script>
+    const modelViewer = document.querySelector("#ar-viewer");
+    modelViewer.addEventListener('progress', (event) => {
+      const progressBar = event.target.querySelector('.progress-bar');
+      const updatingBar = event.target.querySelector('.update-bar');
+      if (progressBar && updatingBar) {
+        updatingBar.style.width = `${event.detail.totalProgress * 100}%`;
+        if (event.detail.totalProgress === 1) {
+          progressBar.classList.add('hide');
+        }
+      }
+    });
+  </script>
+</body>
+</html>
